@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajo del paisaje</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #87CEEB;
+        }
+
+        .escena {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .cielo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #216db9 0%, #4FB3FF 40%, #87CEEB 70%, #B0E0E6 100%);
+            z-index: 1;
+            animation: cicloAtardecer 30s ease-in-out infinite;
+        }
+
+        @keyframes cicloAtardecer {
+            0%, 100% { filter: brightness(0.4) hue-rotate(-25deg) contrast(110%); }
+            25% { filter: brightness(0.8) hue-rotate(-10deg) contrast(100%); }
+            50% { filter: brightness(1.1) hue-rotate(0deg) contrast(100%); }
+            75% { filter: brightness(0.6) hue-rotate(-20deg) contrast(120%); }
+        }
+
+        .orbita-sol {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2; 
+            animation: arcoSolar 30s linear infinite;
+        }
+
+        .sol {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(#ffd700, #ff8c00);
+            border-radius: 50%;
+            position: absolute;
+            top: 15%;
+            left: 10%;
+        }
+
+        .rayo {
+            width: 4px;
+            height: 40px;
+            background: radial-gradient(#ffd700, #ff8c00);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            transform: translate(-50%, -100%) rotate(var(--angulo)) translateY(-60px);
+            animation: brillo 2s ease-in-out infinite;
+        }
+
+        @keyframes brillo {
+            0% { opacity: 0.5; transform: translate(-50%, -100%) rotate(var(--angulo)) translateY(-60px) scaleY(1); }
+            50% { opacity: 1; transform: translate(-50%, -100%) rotate(var(--angulo)) translateY(-60px) scaleY(1.6); }
+            100% { opacity: 0.5; transform: translate(-50%, -100%) rotate(var(--angulo)) translateY(-60px) scaleY(1); }
+        }
+
+        @keyframes arcoSolar {
+            0% { transform: translate(-20%, 80%); }
+            50% { transform: translate(50%, -15%); }
+            100% { transform: translate(120%, 80%); }
+        }
+
+        .nube {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 50px;
+            z-index: 3; 
+            opacity: 0.85;
+            width: 150px;
+            height: 50px;
+            animation: viento 25s linear infinite;
+        }
+
+        .nube::before, .nube::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .nube::before { width: 70px; height: 70px; top: -35px; left: 20px; }
+        .nube::after { width: 50px; height: 50px; top: -20px; left: 75px; }
+
+        @keyframes viento {
+            0% { left: -200px; }
+            100% { left: 110vw; }
+        }
+
+        .contenedor-montanas {
+            position: absolute;
+            bottom: 25%;
+            width: 100%;
+            height: 200px;
+            display: flex;
+            z-index: 4;
+        }
+
+        .pico {
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 250px solid #143d1f;
+            margin-left: -100px;
+            flex-shrink: 0;
+        }
+
+        .planicie {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 25%;
+            background: #27ae60;
+            z-index: 5;
+            border-top: 4px solid #1e8449;
+        }
+
+        .bosque {
+            position: absolute;
+            bottom: 10%;
+            width: 100%;
+            height: 250px;
+            z-index: 6; 
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        .pino {
+            width: 120px;
+            height: 220px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tronco {
+            width: 24px;
+            height: 50px;
+            background: #3e2723;
+            position: absolute;
+            bottom: 0;
+            z-index: 1; 
+        }
+
+        .hojas {
+            position: relative;
+            z-index: 2; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .copa {
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 80px solid #0d2b16;
+            margin-bottom: -45px;
+        }
+
+        .flor {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            z-index: 9; 
+            transform-origin: bottom center;
+            animation: brisa 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes brisa {
+            0% { transform: rotate(-6deg); }
+            50% { transform: rotate(0deg); }
+            100% { transform: rotate(6deg); }
+        }
+
+        .tallo {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            height: 25px;
+            background: #1e8449;
+            transform: translateX(-50%);
+        }
+
+        .cabeza-flor {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+        }
+
+        .centro {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #f1c40f;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .petalo {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--color-petalo, #e74c3c);
+            border-radius: 50% 50% 0 50%;
+            top: -2px;
+            left: -1px;
+            transform-origin: center;
+        }
+
+        .p1 { transform: rotate(0deg) translateY(-6px); }
+        .p2 { transform: rotate(72deg) translateY(-6px); }
+        .p3 { transform: rotate(144deg) translateY(-6px); }
+        .p4 { transform: rotate(216deg) translateY(-6px); }
+        .p5 { transform: rotate(288deg) translateY(-6px); }
+
+        .vaca {
+            position: absolute;
+            width: 100px;
+            height: 60px;
+            z-index: 5; 
+            bottom: 12%;
+        }
+
+        .cuerpo-vaca {
+            width: 70px;
+            height: 45px;
+            background: white;
+            border-radius: 15px;
+            position: relative;
+            background-image: 
+                radial-gradient(circle, #333 35%, transparent 36%),
+                radial-gradient(circle, #333 45%, transparent 46%);
+            background-size: 25px 25px, 35px 35px;
+            background-position: 5px 5px, 30px 10px;
+        }
+
+        .cabeza-vaca {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            right: -15px;
+            top: -10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .cabeza-vaca::before, .cabeza-vaca::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #000;
+            border-radius: 50%;
+            top: 10px;
+        }
+        .cabeza-vaca::before { left: 8px; }
+        .cabeza-vaca::after { right: 8px; }
+
+        .oreja {
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            top: 0;
+        }
+        .oreja-izq { left: -5px; transform: rotate(-30deg); }
+        .oreja-der { right: -5px; transform: rotate(30deg); }
+
+        .pata {
+            width: 5px;
+            height: 20px;
+            background: #333;
+            position: absolute;
+            bottom: -18px;
+        }
+        .pata-1 { left: 10px; }
+        .pata-2 { left: 50px; }
+
+        @keyframes caminar {
+            0% { left: -150px; }
+            100% { left: 110vw; }
+        }
+
+        .vaca-1 { animation: caminar 22s linear infinite; }
+        .vaca-2 { animation: caminar 30s linear infinite reverse; bottom: 18%; transform: scale(0.8) scaleX(-1); }
+
+        .frase {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            color: white;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.7);
+            width: 85%;
+        }
+        
+        .estrellas {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            z-index: 2;
+            opacity: 0;
+            box-shadow: 
+                10vw 5vh white, 25vw 12vh white, 40vw 8vh white, 
+                60vw 15vh white, 85vw 10vh white, 15vw 25vh white,
+                50vw 20vh white, 75vw 30vh white, 90vw 25vh white;
+            animation: parpadeoEstelar 30s ease-in-out infinite;
+        }
+
+        @keyframes parpadeoEstelar {
+            0%, 20%, 80%, 100% { opacity: 1; transform: scale(1); }
+            40%, 60% { opacity: 0; transform: scale(0.5); }
+        }
+
+        @media (max-width: 1024px) {
+            .frase h1 { font-size: 1.6rem; }
+            .pino { width: 100px; height: 180px; }
+        }
+
+        @media (max-width: 768px) { 
+            .frase h1 { font-size: 1.3rem; } 
+            .pino { width: 80px; height: 150px; }
+        }
+
+        @media (max-width: 480px) { 
+            .frase h1 { font-size: 1.1rem; } 
+            .vaca-2, .bosque { display: none; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="escena">
+        <div class="cielo"></div>
+
+        <div class="orbita-sol">
+            <div class="sol">
+                <div class="rayo" style="--angulo: 90deg;"></div>
+                <div class="rayo" style="--angulo: 135deg;"></div>
+                <div class="rayo" style="--angulo: 180deg;"></div>
+                <div class="rayo" style="--angulo: 225deg;"></div>
+                <div class="rayo" style="--angulo: 270deg;"></div>
+                <div class="rayo" style="--angulo: 315deg;"></div>
+                <div class="rayo" style="--angulo: 360deg;"></div>
+                <div class="rayo" style="--angulo: 45deg;"></div>
+            </div>
+        </div>
+
+        <div class="nube" style="top: 10%; animation-duration: 28s;"></div>
+        <div class="nube" style="top: 25%; animation-delay: -5s; transform: scale(0.6); animation-duration: 40s;"></div>
+        <div class="estrellas"></div>
+
+        <div class="frase">
+            <h1>"Cada amanecer es una nueva oportunidad para ser nuestra mejor versión."</h1>
+        </div>
+
+        <div class="contenedor-montanas">
+            <div class="pico"></div><div class="pico"></div><div class="pico"></div><div class="pico"></div><div class="pico"></div>
+        </div>
+
+        <div class="bosque">
+            <div class="pino"><div class="tronco"></div><div class="hojas"><div class="copa"></div><div class="copa"></div><div class="copa"></div><div class="copa"></div></div></div>
+            <div class="pino" style="transform: scale(0.9);"><div class="tronco"></div><div class="hojas"><div class="copa"></div><div class="copa"></div><div class="copa"></div><div class="copa"></div></div></div>
+            <div class="pino" style="transform: scale(1.15);"><div class="tronco"></div><div class="hojas"><div class="copa"></div><div class="copa"></div><div class="copa"></div><div class="copa"></div></div></div>
+            <div class="pino"><div class="tronco"></div><div class="hojas"><div class="copa"></div><div class="copa"></div><div class="copa"></div><div class="copa"></div></div></div>
+        </div>
+
+        <div class="planicie">
+            <div class="flor" style="left: 5%; bottom: 30%;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 15%; bottom: 60%; --color-petalo: white;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 25%; bottom: 20%; --color-petalo: #ff69b4;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 35%; bottom: 50%; --color-petalo: #9b59b6;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 45%; bottom: 10%; --color-petalo: white;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 55%; bottom: 40%; --color-petalo: #e74c3c;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 65%; bottom: 65%; --color-petalo: #ff69b4;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 75%; bottom: 25%; --color-petalo: #9b59b6;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 85%; bottom: 55%; --color-petalo: white;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+            <div class="flor" style="left: 95%; bottom: 15%; --color-petalo: #e74c3c;">
+                <div class="tallo"></div><div class="cabeza-flor"><div class="centro"></div><div class="petalo p1"></div><div class="petalo p2"></div><div class="petalo p3"></div><div class="petalo p4"></div><div class="petalo p5"></div></div>
+            </div>
+        </div>
+
+        <div class="vaca vaca-1">
+            <div class="cuerpo-vaca">
+                <div class="cabeza-vaca"><div class="oreja oreja-izq"></div><div class="oreja oreja-der"></div></div>
+                <div class="pata pata-1"></div><div class="pata pata-2"></div>
+            </div>
+        </div>
+
+        <div class="vaca vaca-2">
+            <div class="cuerpo-vaca">
+                <div class="cabeza-vaca"><div class="oreja oreja-izq"></div><div class="oreja oreja-der"></div></div>
+                <div class="pata pata-1"></div><div class="pata pata-2"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
